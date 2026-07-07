@@ -23,11 +23,11 @@ export default function SimpanPinjamPage() {
   const [isModalAngsuranOpen, setIsModalAngsuranOpen] = useState(false);
   const [selectedPinjamanId, setSelectedPinjamanId] = useState(null);
   const [aksiNotification, setAksiNotification] = useState(null); // { message: "", type: "success" | "error" }
-  
+
   // Detail Modals
   const [detailModalData, setDetailModalData] = useState(null);
   const [detailModalType, setDetailModalType] = useState(null); // 'simpanan' | 'pinjaman_aktif'
-  
+
   // Data Anggota untuk select dropdown di modal
   const [anggotaOptions, setAnggotaOptions] = useState([]);
 
@@ -171,13 +171,13 @@ export default function SimpanPinjamPage() {
   const submitAngsuran = async (e) => {
     e.preventDefault();
     if (!angsuranForm.id_pinjaman || !angsuranForm.jumlah_bulan) return alert("Pilih pinjaman dan isi jumlah bulan!");
-    
+
     const selectedPinjaman = pinjamanData.find(p => p.id_pinjaman === parseInt(angsuranForm.id_pinjaman));
     if (!selectedPinjaman) return alert("Pinjaman tidak ditemukan!");
 
     const angsuranPerBulan = Number(selectedPinjaman.angsuran_per_bulan);
     let jumlahBayar = angsuranPerBulan * parseInt(angsuranForm.jumlah_bulan);
-    
+
     // Jika jumlah bayar melebihi sisa pinjaman, set jumlah bayar sama dengan sisa pinjaman
     if (jumlahBayar > Number(selectedPinjaman.sisa_pinjaman)) {
       jumlahBayar = Number(selectedPinjaman.sisa_pinjaman);
@@ -199,25 +199,25 @@ export default function SimpanPinjamPage() {
 
   // Pagination & Filtering Logic
   const filteredSimpanan = useMemo(() => {
-    return simpananData.filter(item => 
-      item.nama.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    return simpananData.filter(item =>
+      item.nama.toLowerCase().includes(searchTerm.toLowerCase()) ||
       item.no_anggota.toLowerCase().includes(searchTerm.toLowerCase())
     );
   }, [simpananData, searchTerm]);
 
   const filteredPinjamanAktif = useMemo(() => {
-    return pinjamanData.filter(item => 
+    return pinjamanData.filter(item =>
       ['berjalan', 'menunggak', 'disetujui'].includes(item.status) &&
-      (item.anggota.nama.toLowerCase().includes(searchTerm.toLowerCase()) || 
-       item.anggota.no_anggota.toLowerCase().includes(searchTerm.toLowerCase()))
+      (item.anggota.nama.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.anggota.no_anggota.toLowerCase().includes(searchTerm.toLowerCase()))
     );
   }, [pinjamanData, searchTerm]);
 
   const filteredPengajuan = useMemo(() => {
-    return pinjamanData.filter(item => 
+    return pinjamanData.filter(item =>
       ['pending', 'ditolak'].includes(item.status) &&
-      (item.anggota.nama.toLowerCase().includes(searchTerm.toLowerCase()) || 
-       item.anggota.no_anggota.toLowerCase().includes(searchTerm.toLowerCase()))
+      (item.anggota.nama.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.anggota.no_anggota.toLowerCase().includes(searchTerm.toLowerCase()))
     );
   }, [pinjamanData, searchTerm]);
 
@@ -239,10 +239,10 @@ export default function SimpanPinjamPage() {
   }, [pinjamanData]);
 
   // Current Page Data
-  const currentData = activeTab === "Simpanan" 
-    ? filteredSimpanan 
+  const currentData = activeTab === "Simpanan"
+    ? filteredSimpanan
     : (activeTab === "Pinjaman Aktif" ? filteredPinjamanAktif : filteredPengajuan);
-  
+
   const totalPages = Math.ceil(currentData.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const paginatedData = currentData.slice(startIndex, startIndex + itemsPerPage);
@@ -255,7 +255,7 @@ export default function SimpanPinjamPage() {
           Menampilkan {startIndex + 1}-{Math.min(startIndex + itemsPerPage, currentData.length)} dari {currentData.length} data
         </span>
         <div className="flex gap-[8px]">
-          <button 
+          <button
             disabled={currentPage === 1}
             onClick={() => setCurrentPage(prev => prev - 1)}
             className="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] bg-white border border-slate-200 text-slate-600 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-50 transition-colors"
@@ -266,14 +266,13 @@ export default function SimpanPinjamPage() {
             // Simple logic to not show too many buttons, show around current page
             if (i === 0 || i === totalPages - 1 || (i >= currentPage - 2 && i <= currentPage)) {
               return (
-                <button 
+                <button
                   key={i}
                   onClick={() => setCurrentPage(i + 1)}
-                  className={`w-[32px] h-[32px] flex items-center justify-center rounded-[8px] border text-[13px] font-semibold transition-colors ${
-                    currentPage === i + 1 
-                      ? "bg-[#1A2F5A] border-[#1A2F5A] text-white" 
-                      : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
-                  }`}
+                  className={`w-[32px] h-[32px] flex items-center justify-center rounded-[8px] border text-[13px] font-semibold transition-colors ${currentPage === i + 1
+                    ? "bg-red-800 border-red-800 text-white"
+                    : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                    }`}
                 >
                   {i + 1}
                 </button>
@@ -283,7 +282,7 @@ export default function SimpanPinjamPage() {
             if (i === totalPages - 2 && currentPage < totalPages - 2) return <span key={i} className="flex items-center px-1 text-slate-400">...</span>;
             return null;
           })}
-          <button 
+          <button
             disabled={currentPage === totalPages}
             onClick={() => setCurrentPage(prev => prev + 1)}
             className="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] bg-white border border-slate-200 text-slate-600 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-50 transition-colors"
@@ -298,7 +297,7 @@ export default function SimpanPinjamPage() {
 
   return (
     <div className="space-y-[24px] relative">
-      
+
       {/* 3 KPI Cards Dinamis */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-[24px]">
         {activeTab === "Simpanan" && (
@@ -332,7 +331,7 @@ export default function SimpanPinjamPage() {
             </div>
           </>
         )}
-        
+
         {activeTab === "Pinjaman Aktif" && (
           <>
             <div className="bg-white rounded-[16px] p-[20px] shadow-sm border border-slate-100 flex items-center justify-between">
@@ -402,12 +401,11 @@ export default function SimpanPinjamPage() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-[16px]">
         <div className="flex bg-white rounded-[12px] p-[4px] shadow-sm border border-slate-100 w-full sm:w-fit overflow-x-auto">
           {tabs.map((tab) => (
-            <button 
+            <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`flex-1 sm:px-[24px] py-[10px] rounded-[8px] text-[13px] font-semibold transition-all whitespace-nowrap ${
-                activeTab === tab ? "bg-[#1A2F5A] text-white shadow-sm" : "text-slate-600 hover:bg-slate-50"
-              }`}
+              className={`flex-1 sm:px-[24px] py-[10px] rounded-[8px] text-[13px] font-semibold transition-all whitespace-nowrap ${activeTab === tab ? "bg-red-800 text-white shadow-sm" : "text-slate-600 hover:bg-slate-50"
+                }`}
             >
               {tab}
             </button>
@@ -419,21 +417,21 @@ export default function SimpanPinjamPage() {
             <div className="absolute inset-y-0 left-0 pl-[16px] flex items-center pointer-events-none text-slate-400">
               <IconSearch size={18} stroke={2} />
             </div>
-            <input 
-              type="text" 
+            <input
+              type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-white border border-slate-200 rounded-[12px] pl-[44px] pr-[16px] py-[10px] text-[13px] text-slate-800 focus:outline-none focus:border-[#4A7CC7] focus:ring-1 focus:ring-[#4A7CC7] transition-all shadow-sm"
+              className="w-full bg-white border border-slate-200 rounded-[12px] pl-[44px] pr-[16px] py-[10px] text-[13px] text-slate-800 focus:outline-none focus:border-red-800 focus:ring-1 focus:ring-red-800 transition-all shadow-sm"
               placeholder="Cari anggota..."
             />
           </div>
-          <button 
+          <button
             onClick={() => {
               if (activeTab === 'Simpanan') setIsModalSimpananOpen(true);
               else if (activeTab === 'Pinjaman Aktif') setIsModalAngsuranOpen(true);
               else setIsModalPinjamanOpen(true);
-            }} 
-            className="bg-[#1A2F5A] hover:bg-[#162647] text-white px-[20px] py-[10px] rounded-[12px] text-[13px] font-medium transition-colors shadow-sm whitespace-nowrap"
+            }}
+            className="bg-red-800 hover:bg-red-700 text-white px-[20px] py-[10px] rounded-[12px] text-[13px] font-medium transition-colors shadow-sm whitespace-nowrap"
           >
             {activeTab === 'Simpanan' ? 'Transaksi Baru' : (activeTab === 'Pinjaman Aktif' ? 'Bayar Angsuran' : 'Buat Pengajuan')}
           </button>
@@ -456,7 +454,7 @@ export default function SimpanPinjamPage() {
                       <th className="pt-[24px] pb-[16px] px-[24px] text-[12px] font-medium text-slate-500 border-b border-slate-100 whitespace-nowrap">Simpanan Pokok</th>
                       <th className="pt-[24px] pb-[16px] px-[24px] text-[12px] font-medium text-slate-500 border-b border-slate-100 whitespace-nowrap">Simpanan Wajib</th>
                       <th className="pt-[24px] pb-[16px] px-[24px] text-[12px] font-medium text-slate-500 border-b border-slate-100 whitespace-nowrap">Simpanan Sukarela</th>
-                      <th className="pt-[24px] pb-[16px] px-[24px] text-[12px] font-bold text-slate-800 border-b border-slate-100 whitespace-nowrap">Total Saldo</th>
+                      <th className="pt-[24px] pb-[16px] px-[24px] text-[12px] font-bold text-red-800 border-b border-slate-100 whitespace-nowrap">Total Saldo</th>
                       <th className="pt-[24px] pb-[16px] px-[24px] text-[12px] font-medium text-slate-500 border-b border-slate-100 text-center">Aksi</th>
                     </tr>
                   </thead>
@@ -464,17 +462,17 @@ export default function SimpanPinjamPage() {
                     {paginatedData.map((row) => (
                       <tr key={row.id_anggota} className="group hover:bg-slate-50/50 transition-colors">
                         <td className="py-[16px] px-[24px] text-[13px] font-mono text-slate-500 border-b border-slate-50">{row.no_anggota}</td>
-                        <td className="py-[16px] px-[24px] text-[13px] font-semibold text-[#10253b] border-b border-slate-50">{row.nama}</td>
+                        <td className="py-[16px] px-[24px] text-[13px] font-semibold text-red-800 border-b border-slate-50">{row.nama}</td>
                         <td className="py-[16px] px-[24px] text-[13px] text-slate-600 border-b border-slate-50">{formatRupiah(row.pokok)}</td>
                         <td className="py-[16px] px-[24px] text-[13px] text-slate-600 border-b border-slate-50">{formatRupiah(row.wajib)}</td>
                         <td className="py-[16px] px-[24px] text-[13px] text-slate-600 border-b border-slate-50">{formatRupiah(row.sukarela)}</td>
-                        <td className="py-[16px] px-[24px] text-[13px] font-bold text-[#185fa5] border-b border-slate-50">{formatRupiah(row.total)}</td>
+                        <td className="py-[16px] px-[24px] text-[13px] font-bold text-red-800 border-b border-slate-50">{formatRupiah(row.total)}</td>
                         <td className="py-[16px] px-[24px] border-b border-slate-50 text-center">
-                          <button 
+                          <button
                             onClick={() => {
                               setDetailModalData(row);
                               setDetailModalType('simpanan');
-                            }} 
+                            }}
                             className="text-slate-400 hover:text-[#4A7CC7] transition-colors p-[6px] rounded-full hover:bg-blue-50"
                           >
                             <IconEye size={20} stroke={2} />
@@ -509,7 +507,7 @@ export default function SimpanPinjamPage() {
                       <tr key={row.id_pinjaman} className="group hover:bg-slate-50/50 transition-colors">
                         <td className="py-[16px] px-[24px] text-[13px] text-slate-500 border-b border-slate-50">{new Date(row.tanggal).toLocaleDateString('id-ID')}</td>
                         <td className="py-[16px] px-[24px] text-[13px] font-mono text-slate-500 border-b border-slate-50">{row.anggota?.no_anggota}</td>
-                        <td className="py-[16px] px-[24px] text-[13px] font-semibold text-[#10253b] border-b border-slate-50">{row.anggota?.nama}</td>
+                        <td className="py-[16px] px-[24px] text-[13px] font-semibold text-red-800 border-b border-slate-50">{row.anggota?.nama}</td>
                         <td className="py-[16px] px-[24px] text-[13px] text-slate-600 border-b border-slate-50">Pinjaman Ke-{row.anggota?.total_pinjaman || 1}</td>
                         <td className="py-[16px] px-[24px] text-[13px] text-slate-600 border-b border-slate-50">{formatRupiah(row.total_tagihan)}</td>
                         <td className="py-[16px] px-[24px] text-[13px] font-bold text-rose-600 border-b border-slate-50">{formatRupiah(row.sisa_pinjaman)}</td>
@@ -521,11 +519,11 @@ export default function SimpanPinjamPage() {
                           {row.status === 'lunas' && <span className="inline-flex items-center px-[10px] py-[4px] rounded-md text-[11px] font-semibold border text-indigo-700 bg-indigo-50 border-indigo-200">Lunas</span>}
                         </td>
                         <td className="py-[16px] px-[24px] border-b border-slate-50 text-center">
-                          <button 
+                          <button
                             onClick={() => {
                               setDetailModalData(row);
                               setDetailModalType('pinjaman_aktif');
-                            }} 
+                            }}
                             className="text-slate-400 hover:text-[#4A7CC7] transition-colors p-[6px] rounded-full hover:bg-blue-50"
                           >
                             <IconEye size={20} stroke={2} />
@@ -560,7 +558,7 @@ export default function SimpanPinjamPage() {
                       <tr key={row.id_pinjaman} className="group hover:bg-slate-50/50 transition-colors">
                         <td className="py-[16px] px-[24px] text-[13px] text-slate-500 border-b border-slate-50">{new Date(row.tanggal).toLocaleDateString('id-ID')}</td>
                         <td className="py-[16px] px-[24px] text-[13px] font-mono text-slate-500 border-b border-slate-50">{row.anggota?.no_anggota}</td>
-                        <td className="py-[16px] px-[24px] text-[13px] font-semibold text-[#10253b] border-b border-slate-50">{row.anggota?.nama}</td>
+                        <td className="py-[16px] px-[24px] text-[13px] font-semibold text-red-800 border-b border-slate-50">{row.anggota?.nama}</td>
                         <td className="py-[16px] px-[24px] text-[13px] text-slate-600 border-b border-slate-50">Pinjaman Ke-{row.anggota?.total_pinjaman || 1}</td>
                         <td className="py-[16px] px-[24px] text-[13px] text-slate-600 border-b border-slate-50">{formatRupiah(row.jumlah)}</td>
                         <td className="py-[16px] px-[24px] text-[13px] text-slate-600 border-b border-slate-50">{row.tenor} Bln</td>
@@ -570,12 +568,12 @@ export default function SimpanPinjamPage() {
                           {row.status === 'ditolak' && <span className="inline-flex items-center px-[10px] py-[4px] rounded-md text-[11px] font-semibold border text-rose-700 bg-rose-50 border-rose-200">Ditolak</span>}
                         </td>
                         <td className="py-[16px] px-[24px] border-b border-slate-50 text-center">
-                          <button 
+                          <button
                             onClick={() => {
                               setSelectedPinjamanId(row.id_pinjaman);
                               setIsModalAksiOpen(true);
-                            }} 
-                            className="bg-[#1A2F5A] hover:bg-[#162647] text-white px-[12px] py-[6px] rounded-[6px] text-[12px] font-medium transition-colors"
+                            }}
+                            className="bg-red-800 hover:bg-red-700 text-white px-[12px] py-[6px] rounded-[6px] text-[12px] font-medium transition-colors"
                           >
                             Detail
                           </button>
@@ -600,10 +598,10 @@ export default function SimpanPinjamPage() {
       {/* Modal Transaksi Simpanan */}
       {isModalSimpananOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-[20px]">
-          <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => !isSubmitting && setIsModalSimpananOpen(false)}></div>
+          <div className="absolute inset-0 backdrop-blur-md" onClick={() => !isSubmitting && setIsModalSimpananOpen(false)}></div>
           <div className="bg-white w-full max-w-lg rounded-[20px] shadow-xl relative z-10 overflow-hidden flex flex-col">
             <div className="px-[24px] py-[20px] border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-              <h2 className="text-[18px] font-bold text-slate-800">Transaksi Simpanan</h2>
+              <h2 className="text-[18px] font-bold text-red-800">Transaksi Simpanan</h2>
               <button onClick={() => !isSubmitting && setIsModalSimpananOpen(false)} className="text-slate-400 hover:text-slate-600 transition-colors p-[4px] rounded-full hover:bg-slate-200/50">
                 <IconX size={20} stroke={2} />
               </button>
@@ -612,11 +610,11 @@ export default function SimpanPinjamPage() {
               <form onSubmit={submitSimpanan} className="space-y-[16px]">
                 <div>
                   <label className="block text-[13px] font-bold text-slate-700 mb-[8px]">Anggota</label>
-                  <select 
-                    required 
-                    value={simpananForm.id_anggota} 
-                    onChange={e => setSimpananForm({...simpananForm, id_anggota: e.target.value})}
-                    className="w-full bg-white border border-slate-200 rounded-[12px] px-[16px] py-[12px] text-[14px] focus:border-[#4A7CC7] focus:ring-1 focus:ring-[#4A7CC7] transition-all"
+                  <select
+                    required
+                    value={simpananForm.id_anggota}
+                    onChange={e => setSimpananForm({ ...simpananForm, id_anggota: e.target.value })}
+                    className="w-full bg-white border text-black border-slate-200 rounded-[12px] px-[16px] py-[12px] text-[14px] focus:border-red-800 focus:ring-1 focus:ring-red-800 transition-all"
                   >
                     <option value="">-- Pilih Anggota --</option>
                     {anggotaOptions.map(a => <option key={a.id_anggota} value={a.id_anggota}>{a.no_anggota} - {a.nama}</option>)}
@@ -625,14 +623,14 @@ export default function SimpanPinjamPage() {
                 <div className="grid grid-cols-2 gap-[12px]">
                   <div>
                     <label className="block text-[13px] font-bold text-slate-700 mb-[8px]">Jenis Transaksi</label>
-                    <select value={simpananForm.jenis_transaksi} onChange={e => setSimpananForm({...simpananForm, jenis_transaksi: e.target.value})} className="w-full bg-white border border-slate-200 rounded-[12px] px-[16px] py-[12px] text-[14px] focus:border-[#4A7CC7] focus:ring-1 focus:ring-[#4A7CC7]">
+                    <select value={simpananForm.jenis_transaksi} onChange={e => setSimpananForm({ ...simpananForm, jenis_transaksi: e.target.value })} className="w-full bg-white border border-slate-200 text-black rounded-[12px] px-[16px] py-[12px] text-[14px] focus:border-red-800 focus:ring-1 focus:ring-red-800 transition-all">
                       <option value="Setoran">Setoran</option>
                       <option value="Penarikan">Penarikan</option>
                     </select>
                   </div>
                   <div>
                     <label className="block text-[13px] font-bold text-slate-700 mb-[8px]">Jenis Simpanan</label>
-                    <select value={simpananForm.jenis_simpanan} onChange={e => setSimpananForm({...simpananForm, jenis_simpanan: e.target.value})} className="w-full bg-white border border-slate-200 rounded-[12px] px-[16px] py-[12px] text-[14px] focus:border-[#4A7CC7] focus:ring-1 focus:ring-[#4A7CC7]">
+                    <select value={simpananForm.jenis_simpanan} onChange={e => setSimpananForm({ ...simpananForm, jenis_simpanan: e.target.value })} className="w-full bg-white border border-slate-200 text-black rounded-[12px] px-[16px] py-[12px] text-[14px] focus:border-red-800 focus:ring-1 focus:ring-red-800 transition-all">
                       <option value="Simpanan Sukarela">Sukarela</option>
                       <option value="Simpanan Wajib">Wajib</option>
                       <option value="Simpanan Pokok">Pokok</option>
@@ -641,15 +639,15 @@ export default function SimpanPinjamPage() {
                 </div>
                 <div>
                   <label className="block text-[13px] font-bold text-slate-700 mb-[8px]">Nominal</label>
-                  <input type="number" required value={simpananForm.nominal} onChange={e => setSimpananForm({...simpananForm, nominal: e.target.value})} className="w-full bg-white border border-slate-200 rounded-[12px] px-[16px] py-[12px] text-[14px] focus:border-[#4A7CC7] focus:ring-1 focus:ring-[#4A7CC7] transition-all" placeholder="Contoh: 50000" />
+                  <input type="number" required value={simpananForm.nominal} onChange={e => setSimpananForm({ ...simpananForm, nominal: e.target.value })} className="w-full bg-white border border-slate-200 text-black rounded-[12px] px-[16px] py-[12px] text-[14px] focus:border-red-800 focus:ring-1 focus:ring-red-800 transition-all" placeholder="Contoh: 50000" />
                 </div>
                 <div>
                   <label className="block text-[13px] font-bold text-slate-700 mb-[8px]">Keterangan (Opsional)</label>
-                  <input type="text" value={simpananForm.keterangan} onChange={e => setSimpananForm({...simpananForm, keterangan: e.target.value})} className="w-full bg-white border border-slate-200 rounded-[12px] px-[16px] py-[12px] text-[14px] focus:border-[#4A7CC7] focus:ring-1 focus:ring-[#4A7CC7]" placeholder="Contoh: Setoran rutin bulan ini" />
+                  <input type="text" value={simpananForm.keterangan} onChange={e => setSimpananForm({ ...simpananForm, keterangan: e.target.value })} className="w-full bg-white border border-slate-200 text-black rounded-[12px] px-[16px] py-[12px] text-[14px] focus:border-red-800 focus:ring-1 focus:ring-red-800" placeholder="Contoh: Setoran rutin bulan ini" />
                 </div>
                 <div className="pt-[16px] border-t border-slate-100 flex justify-end gap-[12px]">
                   <button type="button" onClick={() => setIsModalSimpananOpen(false)} className="px-[20px] py-[10px] rounded-[10px] text-[13px] font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
-                  <button type="submit" disabled={isSubmitting} className="bg-[#1A2F5A] hover:bg-[#162647] text-white px-[20px] py-[10px] rounded-[10px] text-[13px] font-medium shadow-sm">{isSubmitting ? 'Memproses...' : 'Simpan Transaksi'}</button>
+                  <button type="submit" disabled={isSubmitting} className="bg-red-800 hover:bg-red-700 text-white px-[20px] py-[10px] rounded-[10px] text-[13px] font-medium shadow-sm">{isSubmitting ? 'Memproses...' : 'Simpan Transaksi'}</button>
                 </div>
               </form>
             </div>
@@ -672,10 +670,10 @@ export default function SimpanPinjamPage() {
               <form onSubmit={submitPinjaman} className="space-y-[16px]">
                 <div>
                   <label className="block text-[13px] font-bold text-slate-700 mb-[8px]">Anggota Pemohon</label>
-                  <select 
-                    required 
-                    value={pinjamanForm.id_anggota} 
-                    onChange={e => setPinjamanForm({...pinjamanForm, id_anggota: e.target.value})}
+                  <select
+                    required
+                    value={pinjamanForm.id_anggota}
+                    onChange={e => setPinjamanForm({ ...pinjamanForm, id_anggota: e.target.value })}
                     className="w-full bg-white border border-slate-200 rounded-[12px] px-[16px] py-[12px] text-[14px] focus:border-[#4A7CC7] focus:ring-1 focus:ring-[#4A7CC7] transition-all"
                   >
                     <option value="">-- Pilih Anggota --</option>
@@ -684,11 +682,11 @@ export default function SimpanPinjamPage() {
                 </div>
                 <div>
                   <label className="block text-[13px] font-bold text-slate-700 mb-[8px]">Nominal Pinjaman</label>
-                  <input type="number" required value={pinjamanForm.jumlah} onChange={e => setPinjamanForm({...pinjamanForm, jumlah: e.target.value})} className="w-full bg-white border border-slate-200 rounded-[12px] px-[16px] py-[12px] text-[14px] focus:border-[#4A7CC7] focus:ring-1 focus:ring-[#4A7CC7] transition-all" placeholder="Contoh: 5000000" />
+                  <input type="number" required value={pinjamanForm.jumlah} onChange={e => setPinjamanForm({ ...pinjamanForm, jumlah: e.target.value })} className="w-full bg-white border border-slate-200 rounded-[12px] px-[16px] py-[12px] text-[14px] focus:border-[#4A7CC7] focus:ring-1 focus:ring-[#4A7CC7] transition-all" placeholder="Contoh: 5000000" />
                 </div>
                 <div>
                   <label className="block text-[13px] font-bold text-slate-700 mb-[8px]">Tenor (Bulan)</label>
-                  <select value={pinjamanForm.tenor} onChange={e => setPinjamanForm({...pinjamanForm, tenor: e.target.value})} className="w-full bg-white border border-slate-200 rounded-[12px] px-[16px] py-[12px] text-[14px] focus:border-[#4A7CC7] focus:ring-1 focus:ring-[#4A7CC7]">
+                  <select value={pinjamanForm.tenor} onChange={e => setPinjamanForm({ ...pinjamanForm, tenor: e.target.value })} className="w-full bg-white border border-slate-200 rounded-[12px] px-[16px] py-[12px] text-[14px] focus:border-[#4A7CC7] focus:ring-1 focus:ring-[#4A7CC7]">
                     <option value="6">6 Bulan</option>
                     <option value="12">12 Bulan</option>
                     <option value="24">24 Bulan</option>
@@ -697,9 +695,9 @@ export default function SimpanPinjamPage() {
                 </div>
                 <div>
                   <label className="block text-[13px] font-bold text-slate-700 mb-[8px]">Tujuan Pinjaman</label>
-                  <input type="text" required value={pinjamanForm.tujuan} onChange={e => setPinjamanForm({...pinjamanForm, tujuan: e.target.value})} className="w-full bg-white border border-slate-200 rounded-[12px] px-[16px] py-[12px] text-[14px] focus:border-[#4A7CC7] focus:ring-1 focus:ring-[#4A7CC7]" placeholder="Contoh: Modal Usaha" />
+                  <input type="text" required value={pinjamanForm.tujuan} onChange={e => setPinjamanForm({ ...pinjamanForm, tujuan: e.target.value })} className="w-full bg-white border border-slate-200 rounded-[12px] px-[16px] py-[12px] text-[14px] focus:border-[#4A7CC7] focus:ring-1 focus:ring-[#4A7CC7]" placeholder="Contoh: Modal Usaha" />
                 </div>
-                
+
                 {/* DYNAMIC SUMMARY */}
                 {pinjamanForm.jumlah && pinjamanForm.tenor && (
                   <div className="bg-slate-50 p-[16px] rounded-[12px] space-y-[8px] border border-slate-100">
@@ -737,7 +735,7 @@ export default function SimpanPinjamPage() {
           <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setIsModalAksiOpen(false)}></div>
           <div className="bg-white w-full max-w-md rounded-[20px] shadow-xl relative z-10 overflow-hidden flex flex-col p-[24px]">
             <h2 className="text-[18px] font-bold text-slate-800 mb-[16px] text-center">Detail Pengajuan Pinjaman</h2>
-            
+
             <div className="bg-slate-50 rounded-[12px] p-[16px] mb-[24px] space-y-[12px]">
               <div className="flex justify-between border-b border-slate-200 pb-[8px]">
                 <span className="text-[13px] text-slate-500">Nama Anggota</span>
@@ -767,19 +765,19 @@ export default function SimpanPinjamPage() {
                   Tentukan tindakan untuk pengajuan pinjaman ini:
                 </p>
                 <div className="flex flex-col gap-[8px]">
-                  <button 
+                  <button
                     onClick={handleApprovePinjaman}
                     className="w-full bg-emerald-500 hover:bg-emerald-600 text-white py-[12px] rounded-[10px] text-[14px] font-semibold transition-colors"
                   >
                     Setujui Pinjaman
                   </button>
-                  <button 
+                  <button
                     onClick={handleRejectPinjaman}
                     className="w-full bg-rose-500 hover:bg-rose-600 text-white py-[12px] rounded-[10px] text-[14px] font-semibold transition-colors"
                   >
                     Tolak Pinjaman
                   </button>
-                  <button 
+                  <button
                     onClick={() => setIsModalAksiOpen(false)}
                     className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-[12px] rounded-[10px] text-[14px] font-semibold transition-colors"
                   >
@@ -794,7 +792,7 @@ export default function SimpanPinjamPage() {
                     Status: {selectedPinjamanData.status.toUpperCase()}
                   </span>
                 </div>
-                <button 
+                <button
                   onClick={() => setIsModalAksiOpen(false)}
                   className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-[12px] rounded-[10px] text-[14px] font-semibold transition-colors"
                 >
@@ -820,11 +818,11 @@ export default function SimpanPinjamPage() {
                 <IconCheck size={24} stroke={3} />
               </div>
             )}
-            <h2 className="text-[18px] font-bold text-slate-800 mb-[8px]">Pemberitahuan</h2>
+            <h2 className="text-[18px] font-bold text-red-800 mb-[8px]">Pemberitahuan</h2>
             <p className="text-[14px] text-slate-500 mb-[24px]">{aksiNotification.message}</p>
-            <button 
+            <button
               onClick={() => setAksiNotification(null)}
-              className="w-full bg-[#1A2F5A] hover:bg-[#162647] text-white py-[10px] rounded-[10px] text-[14px] font-semibold transition-colors"
+              className="w-full bg-red-800 hover:bg-red-700 text-white py-[10px] rounded-[10px] text-[14px] font-semibold transition-colors"
             >
               Tutup
             </button>
@@ -837,10 +835,10 @@ export default function SimpanPinjamPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-[20px]">
           <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => !isSubmitting && setIsModalAngsuranOpen(false)}></div>
           <div className="bg-white w-full max-w-lg rounded-[20px] shadow-xl relative z-10 overflow-hidden flex flex-col max-h-[90vh]">
-            
+
             <div className="px-[24px] py-[20px] border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
               <h2 className="text-[18px] font-bold text-slate-800">Pembayaran Angsuran</h2>
-              <button 
+              <button
                 onClick={() => !isSubmitting && setIsModalAngsuranOpen(false)}
                 className="text-slate-400 hover:text-slate-600 transition-colors p-[4px] rounded-full hover:bg-slate-200/50"
               >
@@ -850,12 +848,12 @@ export default function SimpanPinjamPage() {
 
             <form onSubmit={submitAngsuran} className="flex-1 overflow-y-auto">
               <div className="p-[24px] space-y-[20px]">
-                
+
                 <div>
                   <label className="block text-[13px] font-bold text-slate-700 mb-[8px]">Pilih Pinjaman Aktif</label>
-                  <select 
+                  <select
                     value={angsuranForm.id_pinjaman}
-                    onChange={(e) => setAngsuranForm({...angsuranForm, id_pinjaman: e.target.value})}
+                    onChange={(e) => setAngsuranForm({ ...angsuranForm, id_pinjaman: e.target.value })}
                     required
                     className="w-full bg-white border border-slate-200 rounded-[12px] px-[16px] py-[12px] text-[14px] text-slate-800 focus:outline-none focus:border-[#4A7CC7] focus:ring-1 focus:ring-[#4A7CC7] transition-all shadow-sm"
                   >
@@ -871,13 +869,13 @@ export default function SimpanPinjamPage() {
                 <div>
                   <label className="block text-[13px] font-bold text-slate-700 mb-[8px]">Jumlah Bulan yang Dibayar</label>
                   <div className="flex items-center gap-[12px]">
-                    <select 
+                    <select
                       value={angsuranForm.jumlah_bulan}
-                      onChange={(e) => setAngsuranForm({...angsuranForm, jumlah_bulan: parseInt(e.target.value)})}
+                      onChange={(e) => setAngsuranForm({ ...angsuranForm, jumlah_bulan: parseInt(e.target.value) })}
                       className="w-[120px] bg-white border border-slate-200 rounded-[12px] px-[16px] py-[12px] text-[14px] text-slate-800 focus:outline-none focus:border-[#4A7CC7] focus:ring-1 focus:ring-[#4A7CC7] transition-all shadow-sm"
                     >
                       {[...Array(24).keys()].map(i => (
-                        <option key={i+1} value={i+1}>{i+1} Bulan</option>
+                        <option key={i + 1} value={i + 1}>{i + 1} Bulan</option>
                       ))}
                     </select>
                     {angsuranForm.id_pinjaman && (() => {
@@ -885,7 +883,7 @@ export default function SimpanPinjamPage() {
                       if (!selectedP) return null;
                       const calculated = Number(selectedP.angsuran_per_bulan) * angsuranForm.jumlah_bulan;
                       const finalAmount = calculated > Number(selectedP.sisa_pinjaman) ? Number(selectedP.sisa_pinjaman) : calculated;
-                      
+
                       return (
                         <div className="flex-1 bg-slate-50 border border-slate-100 rounded-[12px] px-[16px] py-[12px] flex justify-between items-center">
                           <span className="text-[13px] text-slate-500">Total Pembayaran</span>
@@ -906,7 +904,7 @@ export default function SimpanPinjamPage() {
               </div>
 
               <div className="px-[24px] py-[20px] border-t border-slate-100 bg-slate-50/50 flex justify-end gap-[12px]">
-                <button 
+                <button
                   type="button"
                   onClick={() => setIsModalAngsuranOpen(false)}
                   disabled={isSubmitting}
@@ -914,10 +912,10 @@ export default function SimpanPinjamPage() {
                 >
                   Batal
                 </button>
-                <button 
+                <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="bg-[#1A2F5A] hover:bg-[#162647] text-white px-[20px] py-[10px] rounded-[10px] text-[13px] font-medium transition-colors shadow-sm"
+                  className="bg-red-800 hover:bg-red-700 text-white px-[20px] py-[10px] rounded-[10px] text-[13px] font-medium transition-colors shadow-sm"
                 >
                   {isSubmitting ? 'Memproses...' : 'Proses Pembayaran'}
                 </button>
@@ -939,7 +937,7 @@ export default function SimpanPinjamPage() {
                 <IconX size={20} stroke={2} />
               </button>
             </div>
-            
+
             <div className="bg-slate-50 rounded-[12px] p-[16px] mb-[24px] space-y-[12px]">
               {detailModalType === 'simpanan' ? (
                 <>
@@ -965,7 +963,7 @@ export default function SimpanPinjamPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-[13px] font-bold text-slate-700">Total Saldo</span>
-                    <span className="text-[14px] font-bold text-[#185fa5]">{formatRupiah(detailModalData.total)}</span>
+                    <span className="text-[14px] font-bold text-red-800 ">{formatRupiah(detailModalData.total)}</span>
                   </div>
                 </>
               ) : (
@@ -990,7 +988,7 @@ export default function SimpanPinjamPage() {
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-[8px]">
                     <span className="text-[13px] text-slate-500">Total Pinjaman</span>
-                    <span className="text-[13px] font-semibold text-slate-800">{formatRupiah(detailModalData.total_tagihan)}</span>
+                    <span className="text-[13px] font-semibold text-red-800">{formatRupiah(detailModalData.total_tagihan)}</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-[8px]">
                     <span className="text-[13px] font-bold text-slate-700">Sisa Tagihan</span>
@@ -1007,10 +1005,10 @@ export default function SimpanPinjamPage() {
                 </>
               )}
             </div>
-            
-            <button 
+
+            <button
               onClick={() => { setDetailModalData(null); setDetailModalType(null); }}
-              className="w-full bg-[#1A2F5A] hover:bg-[#162647] text-white py-[12px] rounded-[10px] text-[14px] font-semibold transition-colors"
+              className="w-full bg-red-800 hover:bg-red-700 text-white py-[12px] rounded-[10px] text-[14px] font-semibold transition-colors"
             >
               Tutup
             </button>

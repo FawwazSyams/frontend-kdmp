@@ -57,7 +57,7 @@ export default function LaporanPage() {
       let csvContent = "data:text/csv;charset=utf-8,";
       csvContent += `Laporan ${activeTab}\n`;
       csvContent += `Periode: Per 31 ${new Date().toLocaleString('id-ID', { month: 'long', year: 'numeric' })}\n\n`;
-      
+
       // Sangat disederhanakan: Ekspor JSON langsung (pada praktiknya perlu parsing per baris)
       csvContent += JSON.stringify(laporanData, null, 2);
 
@@ -74,8 +74,8 @@ export default function LaporanPage() {
 
   const filteredJurnal = useMemo(() => {
     if (!laporanData.jurnal_umum) return [];
-    return laporanData.jurnal_umum.filter(item => 
-      item.keterangan.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    return laporanData.jurnal_umum.filter(item =>
+      item.keterangan.toLowerCase().includes(searchTerm.toLowerCase()) ||
       item.ref?.toLowerCase().includes(searchTerm.toLowerCase())
     );
   }, [laporanData.jurnal_umum, searchTerm]);
@@ -89,7 +89,7 @@ export default function LaporanPage() {
 
   return (
     <div className="flex flex-col lg:flex-row gap-[24px]">
-      
+
       {/* Left Sidebar: Laporan Navigation */}
       <div className="w-full lg:w-[260px] shrink-0 bg-white rounded-[16px] shadow-sm border border-slate-100 p-[16px]">
         <div className="text-[14px] font-bold text-slate-800 mb-[16px] px-[12px]">Jenis Laporan</div>
@@ -98,11 +98,10 @@ export default function LaporanPage() {
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`w-full flex items-center gap-[12px] px-[16px] py-[12px] rounded-[12px] text-[13px] font-semibold transition-all ${
-                activeTab === tab 
-                  ? "bg-[#1A2F5A] text-white shadow-sm" 
+              className={`w-full flex items-center gap-[12px] px-[16px] py-[12px] rounded-[12px] text-[13px] font-semibold transition-all ${activeTab === tab
+                  ? "bg-red-800 hover:bg-red-700 text-white shadow-sm"
                   : "text-slate-600 hover:bg-slate-50"
-              }`}
+                }`}
             >
               <IconFileDescription size={18} stroke={2} className={activeTab === tab ? "text-white" : "text-slate-400"} />
               {tab}
@@ -113,7 +112,7 @@ export default function LaporanPage() {
 
       {/* Main Content: Laporan View */}
       <div className="flex-1 bg-white rounded-[16px] shadow-sm border border-slate-100 flex flex-col min-h-[500px]">
-        
+
         {/* Header */}
         <div className="flex justify-between items-center p-[24px] border-b border-slate-100">
           <div>
@@ -138,7 +137,7 @@ export default function LaporanPage() {
             <div className="flex items-center justify-center h-full text-slate-400 text-[14px]">Mengkalkulasi laporan...</div>
           ) : (
             <div className="max-w-3xl mx-auto font-mono text-[13px]">
-              
+
               <div className="text-center mb-[32px]">
                 <div className="font-bold text-[16px] text-slate-800 uppercase">Koperasi Serba Usaha DMP</div>
                 <div className="font-bold text-[14px] text-slate-600 uppercase">Laporan {activeTab}</div>
@@ -243,72 +242,72 @@ export default function LaporanPage() {
                 </div>
               )}
 
-                <div className="space-y-[16px]">
-                  <div className="flex justify-end">
-                    <div className="relative w-full sm:w-[240px]">
-                      <div className="absolute inset-y-0 left-0 pl-[12px] flex items-center pointer-events-none text-slate-400">
-                        <IconSearch size={16} stroke={2} />
-                      </div>
-                      <input 
-                        type="text" 
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full bg-white border border-slate-200 rounded-[10px] pl-[36px] pr-[12px] py-[8px] text-[13px] text-slate-800 focus:outline-none focus:border-[#4A7CC7] focus:ring-1 focus:ring-[#4A7CC7] transition-all"
-                        placeholder="Cari keterangan/ref..."
-                      />
+              <div className="space-y-[16px]">
+                <div className="flex justify-end">
+                  <div className="relative w-full sm:w-[240px]">
+                    <div className="absolute inset-y-0 left-0 pl-[12px] flex items-center pointer-events-none text-slate-400">
+                      <IconSearch size={16} stroke={2} />
+                    </div>
+                    <input
+                      type="text"
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="w-full bg-white border border-slate-200 rounded-[10px] pl-[36px] pr-[12px] py-[8px] text-[13px] text-slate-800 focus:outline-none focus:border-[#4A7CC7] focus:ring-1 focus:ring-[#4A7CC7] transition-all"
+                      placeholder="Cari keterangan/ref..."
+                    />
+                  </div>
+                </div>
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr>
+                      <th className="py-[8px] border-y border-slate-300 font-bold">Tanggal</th>
+                      <th className="py-[8px] border-y border-slate-300 font-bold">Keterangan</th>
+                      <th className="py-[8px] border-y border-slate-300 font-bold">Ref</th>
+                      <th className="py-[8px] border-y border-slate-300 font-bold text-right">Debit</th>
+                      <th className="py-[8px] border-y border-slate-300 font-bold text-right">Kredit</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {paginatedJurnal.map((j, idx) => (
+                      <tr key={idx}>
+                        <td className="py-[8px] text-slate-600 border-b border-slate-100">{j.debit > 0 ? j.tanggal.split(' ')[0] : ''}</td>
+                        <td className={`py-[8px] border-b border-slate-100 ${j.kredit > 0 ? 'pl-[20px] text-slate-600' : 'font-semibold text-slate-800'}`}>{j.keterangan}</td>
+                        <td className="py-[8px] text-slate-500 border-b border-slate-100">{j.ref}</td>
+                        <td className="py-[8px] text-slate-800 text-right border-b border-slate-100">{j.debit > 0 ? formatRupiah(j.debit) : '-'}</td>
+                        <td className="py-[8px] text-slate-800 text-right border-b border-slate-100">{j.kredit > 0 ? formatRupiah(j.kredit) : '-'}</td>
+                      </tr>
+                    ))}
+                    {paginatedJurnal.length === 0 && (
+                      <tr>
+                        <td colSpan="5" className="text-center py-[24px] text-slate-400">Belum ada jurnal atau tidak ditemukan.</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+                {filteredJurnal.length > itemsPerPage && (
+                  <div className="flex justify-between items-center pt-[16px] border-t border-slate-200">
+                    <span className="text-[12px] text-slate-500">
+                      Menampilkan {Math.min((currentPage - 1) * itemsPerPage + 1, filteredJurnal.length)}-{Math.min(currentPage * itemsPerPage, filteredJurnal.length)} dari {filteredJurnal.length}
+                    </span>
+                    <div className="flex gap-[8px]">
+                      <button
+                        disabled={currentPage === 1}
+                        onClick={() => setCurrentPage(prev => prev - 1)}
+                        className="px-[12px] py-[4px] border border-slate-200 rounded-[6px] text-[12px] disabled:opacity-50"
+                      >
+                        Sebelumnnya
+                      </button>
+                      <button
+                        disabled={currentPage >= Math.ceil(filteredJurnal.length / itemsPerPage)}
+                        onClick={() => setCurrentPage(prev => prev + 1)}
+                        className="px-[12px] py-[4px] border border-slate-200 rounded-[6px] text-[12px] disabled:opacity-50"
+                      >
+                        Selanjutnya
+                      </button>
                     </div>
                   </div>
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr>
-                        <th className="py-[8px] border-y border-slate-300 font-bold">Tanggal</th>
-                        <th className="py-[8px] border-y border-slate-300 font-bold">Keterangan</th>
-                        <th className="py-[8px] border-y border-slate-300 font-bold">Ref</th>
-                        <th className="py-[8px] border-y border-slate-300 font-bold text-right">Debit</th>
-                        <th className="py-[8px] border-y border-slate-300 font-bold text-right">Kredit</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {paginatedJurnal.map((j, idx) => (
-                        <tr key={idx}>
-                          <td className="py-[8px] text-slate-600 border-b border-slate-100">{j.debit > 0 ? j.tanggal.split(' ')[0] : ''}</td>
-                          <td className={`py-[8px] border-b border-slate-100 ${j.kredit > 0 ? 'pl-[20px] text-slate-600' : 'font-semibold text-slate-800'}`}>{j.keterangan}</td>
-                          <td className="py-[8px] text-slate-500 border-b border-slate-100">{j.ref}</td>
-                          <td className="py-[8px] text-slate-800 text-right border-b border-slate-100">{j.debit > 0 ? formatRupiah(j.debit) : '-'}</td>
-                          <td className="py-[8px] text-slate-800 text-right border-b border-slate-100">{j.kredit > 0 ? formatRupiah(j.kredit) : '-'}</td>
-                        </tr>
-                      ))}
-                      {paginatedJurnal.length === 0 && (
-                        <tr>
-                          <td colSpan="5" className="text-center py-[24px] text-slate-400">Belum ada jurnal atau tidak ditemukan.</td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                  {filteredJurnal.length > itemsPerPage && (
-                    <div className="flex justify-between items-center pt-[16px] border-t border-slate-200">
-                      <span className="text-[12px] text-slate-500">
-                        Menampilkan {Math.min((currentPage - 1) * itemsPerPage + 1, filteredJurnal.length)}-{Math.min(currentPage * itemsPerPage, filteredJurnal.length)} dari {filteredJurnal.length}
-                      </span>
-                      <div className="flex gap-[8px]">
-                        <button 
-                          disabled={currentPage === 1}
-                          onClick={() => setCurrentPage(prev => prev - 1)}
-                          className="px-[12px] py-[4px] border border-slate-200 rounded-[6px] text-[12px] disabled:opacity-50"
-                        >
-                          Sebelumnnya
-                        </button>
-                        <button 
-                          disabled={currentPage >= Math.ceil(filteredJurnal.length / itemsPerPage)}
-                          onClick={() => setCurrentPage(prev => prev + 1)}
-                          className="px-[12px] py-[4px] border border-slate-200 rounded-[6px] text-[12px] disabled:opacity-50"
-                        >
-                          Selanjutnya
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
+                )}
+              </div>
 
               {activeTab === "Buku Besar" && laporanData.buku_besar && (
                 <div className="text-center text-slate-500 p-10 italic">

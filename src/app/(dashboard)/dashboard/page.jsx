@@ -2,6 +2,8 @@
 
 import { useAuth } from "@/context/AuthContext";
 import { AreaChart, Area, XAxis, Tooltip, ResponsiveContainer, BarChart, Bar, CartesianGrid } from 'recharts';
+import axios from "@/lib/axios";
+import { useState, useEffect } from "react";
 
 const areaData = [
   { name: 'Jan', value: 1200 },
@@ -35,8 +37,27 @@ const progressData = [
   { id: 5, title: 'Training & Serah Terima', percent: 0, color: 'bg-slate-200' },
 ];
 
+
+
 export default function DashboardHome() {
   const { user } = useAuth();
+  const [anggotaData, setAnggotaData] = useState([]);
+
+  useEffect(() => {
+    const fetchAnggota = async () => {
+      try {
+        const res = await axios.get("/anggota");
+
+        if (res.data.success) {
+          setAnggotaData(res.data.data);
+        }
+      } catch (err) {
+        console.log(err);
+      }
+    };
+
+    fetchAnggota();
+  }, []);
 
   return (
     <div className="space-y-[24px]">
@@ -45,7 +66,7 @@ export default function DashboardHome() {
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-[24px]">
         <KpiCard
           title="Total Anggota"
-          value="4.820"
+          value={`${anggotaData.length}`}
           trend="+128 bulan ini"
           trendColor="text-emerald-600"
         />

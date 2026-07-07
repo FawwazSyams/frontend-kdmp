@@ -105,7 +105,7 @@ export default function PengajuanPinjamanPage() {
                     key={t}
                     onClick={() => setTenor(t)}
                     className={`flex-1 py-[12px] rounded-[12px] text-[13px] font-semibold transition-all shadow-sm border ${tenor === t
-                      ? "bg-[#1A2F5A] text-white border-[#1A2F5A]"
+                      ? "bg-red-800 text-white border-red-800"
                       : "bg-white text-black border-slate-200 hover:border-slate-300"
                       }`}
                   >
@@ -153,7 +153,7 @@ export default function PengajuanPinjamanPage() {
               <div className="space-y-[12px] mb-[20px]">
                 <div className="flex justify-between items-center text-[13px]">
                   <span className="text-slate-600">Jumlah Pinjaman</span>
-                  <span className="font-semibold text-slate-800">{formatRupiah(valJumlah)}</span>
+                  <span className="font-semibold text-red-800">{formatRupiah(valJumlah)}</span>
                 </div>
                 <div className="flex justify-between items-center text-[13px]">
                   <span className="text-slate-600">Biaya Operasional (2%)</span>
@@ -161,19 +161,19 @@ export default function PengajuanPinjamanPage() {
                 </div>
                 <div className="flex justify-between items-center text-[13px]">
                   <span className="text-slate-600">Total Kewajiban</span>
-                  <span className="font-semibold text-slate-800">{formatRupiah(totalKewajiban)}</span>
+                  <span className="font-semibold text-red-800">{formatRupiah(totalKewajiban)}</span>
                 </div>
               </div>
 
               <div className="flex justify-between items-center pt-[16px] border-t border-slate-200/60">
-                <span className="text-[14px] font-bold text-slate-800">Angsuran / Bulan</span>
-                <span className="text-[18px] font-bold text-[#185fa5]">{formatRupiah(angsuranPerBulan)}</span>
+                <span className="text-[14px] font-bold text-red-800">Angsuran / Bulan</span>
+                <span className="text-[18px] font-bold text-red-800">{formatRupiah(angsuranPerBulan)}</span>
               </div>
             </div>
 
             <button
               onClick={handleNext}
-              className="w-full bg-[#1A2F5A] hover:bg-[#162647] text-white font-semibold text-[14px] py-[14px] rounded-[12px] transition-colors shadow-md mt-[16px]"
+              className="w-full bg-red-800 hover:bg-red-700 text-white font-semibold text-[14px] py-[14px] rounded-[12px] transition-colors shadow-md mt-[16px]"
             >
               Lanjutkan
             </button>
@@ -184,7 +184,7 @@ export default function PengajuanPinjamanPage() {
         {step === 2 && (
           <div className="space-y-[24px]">
             <div className="text-center mb-[32px]">
-              <h3 className="text-[18px] font-bold text-slate-800 mb-[8px]">Konfirmasi Pengajuan</h3>
+              <h3 className="text-[18px] font-bold text-red-800 mb-[8px]">Konfirmasi Pengajuan</h3>
               <p className="text-[13px] text-slate-500">Pastikan data yang Anda masukkan sudah benar sebelum mengirim pengajuan.</p>
             </div>
 
@@ -199,11 +199,11 @@ export default function PengajuanPinjamanPage() {
               </div>
               <div className="px-[20px] py-[12px] border-b border-slate-50 flex justify-between items-center">
                 <span className="text-[13px] text-slate-500">Tujuan</span>
-                <span className="text-[14px] font-semibold text-slate-800">{tujuan}</span>
+                <span className="text-[14px] font-semibold text-red-800">{tujuan}</span>
               </div>
               <div className="px-[20px] py-[12px] border-b border-slate-50 flex justify-between items-center bg-blue-50/30">
                 <span className="text-[13px] font-bold text-slate-700">Angsuran per Bulan</span>
-                <span className="text-[16px] font-bold text-[#185fa5]">{formatRupiah(angsuranPerBulan)}</span>
+                <span className="text-[16px] font-bold text-red-800">{formatRupiah(angsuranPerBulan)}</span>
               </div>
             </div>
 
@@ -224,7 +224,7 @@ export default function PengajuanPinjamanPage() {
               <button
                 onClick={handleSubmit}
                 disabled={isSubmitting}
-                className="flex-[2] bg-[#1A2F5A] hover:bg-[#162647] text-white font-semibold text-[14px] py-[14px] rounded-[12px] transition-colors shadow-md disabled:opacity-50"
+                className="flex-[2] bg-red-800 hover:bg-red-700 text-white font-semibold text-[14px] py-[14px] rounded-[12px] transition-colors shadow-md disabled:opacity-50"
               >
                 {isSubmitting ? 'Mengirim...' : 'Kirim Pengajuan'}
               </button>

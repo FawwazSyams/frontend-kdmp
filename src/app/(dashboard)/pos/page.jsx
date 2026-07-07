@@ -92,7 +92,7 @@ export default function PosPage() {
       alert("Keranjang kosong atau user belum login.");
       return;
     }
-    
+
     setIsProcessing(true);
     try {
       const payload = {
@@ -107,7 +107,7 @@ export default function PosPage() {
 
       const res = await axios.post('/transaksi', payload);
       const trxData = res.data.data;
-      
+
       // Data untuk struk
       setReceiptData({
         transaksi: trxData,
@@ -135,7 +135,7 @@ export default function PosPage() {
 
   return (
     <div className="flex flex-col lg:flex-row gap-[24px] h-[calc(100vh-100px)]">
-      
+
       {/* Left Column: Products Grid */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Search & Filter Bar */}
@@ -153,7 +153,7 @@ export default function PosPage() {
             />
           </div>
           <div className="relative w-[180px] shrink-0">
-            <select 
+            <select
               value={filterKategori}
               onChange={(e) => setFilterKategori(e.target.value)}
               className="w-full bg-white border border-slate-200 rounded-[12px] pl-[16px] pr-[40px] py-[12px] text-[14px] text-slate-800 appearance-none focus:outline-none focus:border-[#4A7CC7] focus:ring-1 focus:ring-[#4A7CC7] transition-all shadow-sm cursor-pointer hover:bg-slate-50"
@@ -173,20 +173,19 @@ export default function PosPage() {
         {/* Product Cards */}
         <div className="flex-1 overflow-y-auto pr-2 pb-4 scrollbar-thin scrollbar-thumb-slate-200">
           {isLoading ? (
-             <div className="flex items-center justify-center h-full text-slate-400 text-[14px]">Memuat produk...</div>
+            <div className="flex items-center justify-center h-full text-slate-400 text-[14px]">Memuat produk...</div>
           ) : products.length > 0 ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-[16px]">
               {products.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((product) => {
                 const lowStock = product.stok > 0 && product.stok <= 50;
                 const outOfStock = product.stok <= 0;
-                
+
                 return (
-                  <div 
-                    key={product.id_produk} 
+                  <div
+                    key={product.id_produk}
                     onClick={() => handleAddToCart(product)}
-                    className={`bg-white rounded-[16px] p-[16px] shadow-sm border border-slate-100 flex flex-col h-full ${
-                      outOfStock ? 'opacity-50 cursor-not-allowed grayscale' : 'hover:border-[#4A7CC7]/40 hover:shadow-md transition-all cursor-pointer group'
-                    }`}
+                    className={`bg-white rounded-[16px] p-[16px] shadow-sm border border-slate-100 flex flex-col h-full ${outOfStock ? 'opacity-50 cursor-not-allowed grayscale' : 'hover:border-[#4A7CC7]/40 hover:shadow-md transition-all cursor-pointer group'
+                      }`}
                   >
                     <div className="h-[80px] w-full bg-slate-50 rounded-[10px] flex items-center justify-center text-[40px] mb-[16px] group-hover:scale-105 transition-transform overflow-hidden">
                       {product.gambar ? (
@@ -198,7 +197,7 @@ export default function PosPage() {
                     <div className="text-[14px] font-semibold text-slate-800 mb-[4px] leading-tight line-clamp-2">
                       {product.nama}
                     </div>
-                    <div className="text-[13px] font-bold text-[#185fa5] mb-[8px]">
+                    <div className="text-[13px] font-bold text-red-800 mb-[8px]">
                       {formatRupiah(product.harga)}
                     </div>
                     <div className={`text-[11px] font-medium mt-auto flex items-center gap-1 ${outOfStock ? 'text-rose-600 font-bold' : lowStock ? 'text-amber-600' : 'text-slate-400'}`}>
@@ -223,14 +222,14 @@ export default function PosPage() {
               Menampilkan {Math.min((currentPage - 1) * itemsPerPage + 1, products.length)}-{Math.min(currentPage * itemsPerPage, products.length)} dari {products.length} produk
             </span>
             <div className="flex gap-[8px]">
-              <button 
+              <button
                 disabled={currentPage === 1}
                 onClick={() => setCurrentPage(prev => prev - 1)}
                 className="px-[12px] py-[6px] border border-slate-200 rounded-[8px] text-[13px] disabled:opacity-50 hover:bg-slate-50"
               >
                 Sebelumnnya
               </button>
-              <button 
+              <button
                 disabled={currentPage >= Math.ceil(products.length / itemsPerPage)}
                 onClick={() => setCurrentPage(prev => prev + 1)}
                 className="px-[12px] py-[6px] border border-slate-200 rounded-[8px] text-[13px] disabled:opacity-50 hover:bg-slate-50"
@@ -244,10 +243,10 @@ export default function PosPage() {
 
       {/* Right Column: Cart */}
       <div className="w-full lg:w-[380px] shrink-0 bg-white rounded-[16px] shadow-sm border border-slate-100 flex flex-col h-full overflow-hidden">
-        
+
         {/* Cart Header */}
         <div className="p-[20px] border-b border-slate-100">
-          <h2 className="text-[16px] font-bold text-slate-800 mb-[4px]">Keranjang Belanja</h2>
+          <h2 className="text-[16px] font-bold text-red-800 mb-[4px]">Keranjang Belanja</h2>
           <p className="text-[12px] text-slate-500">
             Kasir: {currentUser ? (currentUser.nama || currentUser.username) : 'Memuat...'}
           </p>
@@ -258,24 +257,24 @@ export default function PosPage() {
           {cart.map((item) => (
             <div key={item.id_produk} className="flex justify-between items-start group">
               <div className="flex-1 pr-[12px]">
-                <div className="text-[14px] font-semibold text-slate-800 mb-[2px]">{item.nama}</div>
+                <div className="text-[14px] font-semibold text-red-800 mb-[2px]">{item.nama}</div>
                 <div className="text-[13px] text-slate-500">{formatRupiah(item.harga)}</div>
               </div>
-              
+
               <div className="flex items-center gap-[12px] bg-slate-50 rounded-full px-[8px] py-[4px] border border-slate-100 shrink-0">
-                <button 
+                <button
                   onClick={() => updateQty(item.id_produk, -1)}
                   className="w-[24px] h-[24px] flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-600 hover:text-rose-500 hover:border-rose-200 transition-colors shadow-sm"
                 >
                   <IconMinus size={14} stroke={2} />
                 </button>
-                <span className="text-[13px] font-semibold text-slate-800 min-w-[16px] text-center">
+                <span className="text-[13px] font-semibold text-red-800 min-w-[16px] text-center">
                   {item.qty}
                 </span>
-                <button 
+                <button
                   onClick={() => updateQty(item.id_produk, 1)}
                   disabled={item.qty >= item.stok}
-                  className="w-[24px] h-[24px] flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-600 hover:text-blue-500 hover:border-blue-200 disabled:opacity-50 transition-colors shadow-sm"
+                  className="w-[24px] h-[24px] flex items-center justify-center rounded-full bg-white border border-slate-200 text-red-600 hover:text-red-500 hover:border-red-200 disabled:opacity-50 transition-colors shadow-sm"
                 >
                   <IconPlus size={14} stroke={2} />
                 </button>
@@ -307,10 +306,10 @@ export default function PosPage() {
             </div>
           </div>
 
-          <button 
+          <button
             disabled={cart.length === 0 || isProcessing}
             onClick={processTransaction}
-            className="w-full bg-[#1A2F5A] hover:bg-[#162647] disabled:opacity-50 disabled:cursor-not-allowed text-white text-[14px] font-semibold py-[14px] rounded-[12px] transition-colors shadow-md"
+            className="w-full bg-red-800 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-[14px] font-semibold py-[14px] rounded-[12px] transition-colors shadow-md"
           >
             {isProcessing ? 'Memproses...' : 'Proses Transaksi'}
           </button>
@@ -326,7 +325,7 @@ export default function PosPage() {
               <h3 className="font-bold text-lg text-slate-800">KDMP Store</h3>
               <p className="text-sm text-slate-500">{receiptData.cabang}</p>
             </div>
-            
+
             <div className="p-6 flex-1 overflow-y-auto">
               <div className="flex justify-between text-sm text-slate-500 mb-6 border-b border-dashed border-slate-200 pb-4">
                 <div>
@@ -369,7 +368,7 @@ export default function PosPage() {
             </div>
 
             <div className="p-6 bg-slate-50 border-t border-slate-100">
-              <button 
+              <button
                 onClick={() => setReceiptData(null)}
                 className="w-full bg-[#1A2F5A] hover:bg-[#162647] text-white py-3 rounded-xl font-medium transition-colors shadow-md"
               >

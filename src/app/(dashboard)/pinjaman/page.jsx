@@ -101,7 +101,7 @@ export default function PengajuanPinjaman() {
                         />
                         <button
                             onClick={fetchAnggotaDetail}
-                            className="bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white px-4 py-2 rounded-lg transition-all"
+                            className="bg-red-600 hover:bg-red-500 text-xs font-semibold text-white px-4 py-2 rounded-lg transition-all"
                         >
                             Cari
                         </button>
