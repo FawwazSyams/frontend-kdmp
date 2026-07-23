@@ -20,6 +20,9 @@ export default function LoginPage() {
   const [noTelp, setNoTelp] = useState("");
   const [idCabang, setIdCabang] = useState("");
   const [cabangs, setCabangs] = useState([]);
+  const [registerUsername, setRegisterUsername] = useState("");
+  const [registerPassword, setRegisterPassword] = useState("");
+  const [showRegisterPassword, setShowRegisterPassword] = useState(false);
   
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
@@ -86,7 +89,9 @@ export default function LoginPage() {
         nama,
         alamat,
         no_telp: noTelp,
-        id_cabang: parseInt(idCabang)
+        id_cabang: parseInt(idCabang),
+        username: registerUsername,
+        password: registerPassword
       });
       
       if (res.data.success) {
@@ -96,6 +101,9 @@ export default function LoginPage() {
         setAlamat("");
         setNoTelp("");
         setIdCabang("");
+        setRegisterUsername("");
+        setRegisterPassword("");
+        setShowRegisterPassword(false);
         setIsRegisterMode(false);
       }
     } catch (err) {
@@ -286,6 +294,39 @@ export default function LoginPage() {
                         <option key={cab.id_cabang} value={cab.id_cabang}>{cab.nama_cabang}</option>
                       ))}
                     </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[13px] font-semibold text-gray-700 mb-[6px]">Username</label>
+                    <input
+                      type="text"
+                      value={registerUsername}
+                      onChange={(e) => setRegisterUsername(e.target.value)}
+                      required
+                      className="w-full px-[14px] py-[10px] border border-gray-200 rounded-[12px] text-[14px] focus:outline-none focus:border-[#800000] focus:ring-2 focus:ring-[#800000]/20 transition-all bg-gray-50 hover:bg-white text-gray-800"
+                      placeholder="Masukkan username"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[13px] font-semibold text-gray-700 mb-[6px]">Password</label>
+                    <div className="relative group">
+                      <input
+                        type={showRegisterPassword ? "text" : "password"}
+                        value={registerPassword}
+                        onChange={(e) => setRegisterPassword(e.target.value)}
+                        required
+                        className="w-full pl-[14px] pr-[40px] py-[10px] border border-gray-200 rounded-[12px] text-[14px] focus:outline-none focus:border-[#800000] focus:ring-2 focus:ring-[#800000]/20 transition-all bg-gray-50 hover:bg-white text-gray-800"
+                        placeholder="Masukkan password"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowRegisterPassword(!showRegisterPassword)}
+                        className="absolute inset-y-0 right-0 pr-[12px] flex items-center text-gray-400 group-hover:text-gray-600 transition-colors"
+                      >
+                        {showRegisterPassword ? <IconEyeOff size={18} stroke={1.5} /> : <IconEye size={18} stroke={1.5} />}
+                      </button>
+                    </div>
                   </div>
 
                   {error && (

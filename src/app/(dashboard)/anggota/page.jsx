@@ -8,11 +8,11 @@ import AnggotaFormModal from "@/components/AnggotaFormModal";
 export default function AnggotaPage() {
   const [anggotaData, setAnggotaData] = useState([]);
   const [loading, setLoading] = useState(true);
-  
+
   // Fitur Modal
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedAnggota, setSelectedAnggota] = useState(null); // null = tambah baru
-  
+
   // Filter & Search
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
@@ -118,10 +118,10 @@ export default function AnggotaPage() {
 
   return (
     <div className="space-y-[24px] relative">
-      
+
       {/* Tombol Tambah */}
       <div className="flex justify-end">
-        <button 
+        <button
           onClick={handleAdd}
           className="bg-[#800000] hover:bg-[#8c0f0f] text-white px-[20px] py-[10px] rounded-[10px] text-[13px] font-medium transition-colors shadow-sm"
         >
@@ -145,7 +145,7 @@ export default function AnggotaPage() {
         </div>
 
         <div className="relative w-full sm:w-[160px]">
-          <select 
+          <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
             className="w-full bg-white border border-slate-200 rounded-[10px] pl-[14px] pr-[36px] py-[10px] text-[13px] text-slate-800 appearance-none focus:outline-none focus:border-[#800000] focus:ring-1 focus:ring-[#800000] transition-all shadow-sm"
@@ -162,7 +162,7 @@ export default function AnggotaPage() {
         </div>
 
         <div className="relative w-full sm:w-[160px]">
-          <select 
+          <select
             value={filterCabang}
             onChange={(e) => setFilterCabang(e.target.value)}
             className="w-full bg-white border border-slate-200 rounded-[10px] pl-[14px] pr-[36px] py-[10px] text-[13px] text-slate-800 appearance-none focus:outline-none focus:border-[#800000] focus:ring-1 focus:ring-[#800000] transition-all shadow-sm"
@@ -181,9 +181,9 @@ export default function AnggotaPage() {
       {/* Tabel Data */}
       <div className="bg-white rounded-[16px] shadow-sm border border-slate-100 overflow-hidden flex flex-col relative min-h-[400px]">
         {loading && (
-           <div className="absolute inset-0 bg-white/60 backdrop-blur-sm z-10 flex items-center justify-center">
-             <div className="w-8 h-8 border-4 border-[#800000] border-t-transparent rounded-full animate-spin"></div>
-           </div>
+          <div className="absolute inset-0 bg-white/60 backdrop-blur-sm z-10 flex items-center justify-center">
+            <div className="w-8 h-8 border-4 border-[#800000] border-t-transparent rounded-full animate-spin"></div>
+          </div>
         )}
 
         <div className="overflow-x-auto">
@@ -239,33 +239,33 @@ export default function AnggotaPage() {
                     <div className="flex items-center justify-center gap-[8px]">
                       {row.status === 'Pending' && (
                         <>
-                          <button 
+                          <button
                             onClick={() => handleApprove(row.id_anggota)}
-                            className="text-slate-400 hover:text-emerald-500 transition-colors" 
+                            className="text-slate-400 hover:text-emerald-500 transition-colors"
                             title="Setujui"
                           >
                             <IconCheck size={16} stroke={2} />
                           </button>
-                          <button 
+                          <button
                             onClick={() => handleReject(row.id_anggota)}
-                            className="text-slate-400 hover:text-rose-500 transition-colors" 
+                            className="text-slate-400 hover:text-rose-500 transition-colors"
                             title="Tolak"
                           >
                             <IconX size={16} stroke={2} />
                           </button>
                         </>
                       )}
-                      
-                      <button 
+
+                      <button
                         onClick={() => handleEdit(row)}
-                        className="text-slate-400 hover:text-amber-500 transition-colors" 
+                        className="text-slate-400 hover:text-amber-500 transition-colors"
                         title="Edit Data"
                       >
                         <IconEdit size={16} stroke={2} />
                       </button>
-                      <button 
+                      <button
                         onClick={() => handleDelete(row.id_anggota)}
-                        className="text-slate-400 hover:text-rose-500 transition-colors" 
+                        className="text-slate-400 hover:text-rose-500 transition-colors"
                         title="Hapus Data"
                       >
                         <IconTrash size={16} stroke={2} />
@@ -277,32 +277,31 @@ export default function AnggotaPage() {
             </tbody>
           </table>
         </div>
-        
+
         {/* Pagination Footer */}
         <div className="p-[24px] mt-auto flex flex-col sm:flex-row items-center justify-between border-t border-slate-100 gap-[16px]">
           <div className="text-[13px] text-slate-500">
             Menampilkan {Math.min((currentPage - 1) * itemsPerPage + 1, anggotaData.length)}-{Math.min(currentPage * itemsPerPage, anggotaData.length)} dari {anggotaData.length} data
           </div>
           <div className="flex gap-[8px]">
-            <button 
+            <button
               disabled={currentPage === 1}
               onClick={() => setCurrentPage(prev => prev - 1)}
-              className="px-[12px] py-[6px] border border-slate-200 rounded-[8px] text-[13px] disabled:opacity-50 hover:bg-slate-50"
+              className="px-[12px] py-[6px] border border-slate-800 rounded-[8px] text-[13px] disabled:opacity-50 hover:bg-slate-600 text-slate-800"
             >
               Sebelumnnya
             </button>
-            <button 
+            <button
               disabled={currentPage >= Math.ceil(anggotaData.length / itemsPerPage)}
               onClick={() => setCurrentPage(prev => prev + 1)}
-              className="px-[12px] py-[6px] border border-slate-200 rounded-[8px] text-[13px] disabled:opacity-50 hover:bg-slate-50"
-            >
+              className="px-[12px] py-[6px] border border-slate-800 rounded-[8px] text-[13px] disabled:opacity-50 hover:bg-slate-600 text-slate-800">
               Selanjutnya
             </button>
           </div>
         </div>
       </div>
 
-      <AnggotaFormModal 
+      <AnggotaFormModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         initialData={selectedAnggota}

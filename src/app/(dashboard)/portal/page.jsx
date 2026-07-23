@@ -21,6 +21,12 @@ export default function PortalAnggotaPage() {
     tanggal: new Date().toISOString().split("T")[0],
   });
 
+  // Modal Angsuran
+  const [isModalAngsuranOpen, setIsModalAngsuranOpen] = useState(false);
+  const [angsuranForm, setAngsuranForm] = useState({
+    jumlah_bayar: "",
+  });
+
   useEffect(() => {
     fetchData();
   }, []);
@@ -115,6 +121,30 @@ export default function PortalAnggotaPage() {
     }
   };
 
+  const submitAngsuran = async (e) => {
+    e.preventDefault();
+    if (!angsuranForm.jumlah_bayar || parseInt(angsuranForm.jumlah_bayar) < 1000) {
+      setNotification({ message: "Nominal bayar tidak valid.", type: "error" });
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await axios.post(`/pinjaman/${activePinjaman.id_pinjaman}/angsuran`, {
+        jumlah_bayar: parseInt(angsuranForm.jumlah_bayar),
+      });
+
+      setIsModalAngsuranOpen(false);
+      setAngsuranForm({ jumlah_bayar: "" });
+      setNotification({ message: `Pembayaran angsuran berhasil dicatat!`, type: "success" });
+      fetchData(); // Reload data
+    } catch (error) {
+      setNotification({ message: error.response?.data?.message || "Gagal memproses angsuran.", type: "error" });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const formatRupiah = (number) => {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number || 0);
   };
@@ -122,6 +152,10 @@ export default function PortalAnggotaPage() {
   if (isLoading) {
     return <div className="text-center p-10 text-slate-500">Memuat data portal...</div>;
   }
+
+  const activePinjaman = pinjamanSummary?.riwayat?.find(p => ['pending', 'disetujui', 'berjalan', 'menunggak'].includes(p.status));
+  const canAjukan = !activePinjaman;
+  const canBayarAngsuran = activePinjaman && ['disetujui', 'berjalan', 'menunggak'].includes(activePinjaman.status);
 
   return (
     <div className="flex justify-center pb-[40px]">
@@ -180,9 +214,25 @@ export default function PortalAnggotaPage() {
           >
             💰 Setor Simpanan
           </button>
-          <a href="/pengajuan" className="bg-white hover:bg-slate-50 text-slate-700 font-semibold text-[14px] py-[16px] rounded-[16px] shadow-sm border border-slate-100 transition-colors text-center block w-full col-span-2 sm:col-span-1">
-            📋 Ajukan Pinjaman
-          </a>
+          {canAjukan ? (
+            <a href="/pengajuan" className="bg-white hover:bg-slate-50 text-slate-700 font-semibold text-[14px] py-[16px] rounded-[16px] shadow-sm border border-slate-100 transition-colors text-center block w-full col-span-2 sm:col-span-1">
+              📋 Ajukan Pinjaman
+            </a>
+          ) : canBayarAngsuran ? (
+            <button
+              onClick={() => {
+                setAngsuranForm({ jumlah_bayar: activePinjaman.angsuran_per_bulan || '' });
+                setIsModalAngsuranOpen(true);
+              }}
+              className="bg-amber-500 hover:bg-amber-600 text-white font-semibold text-[14px] py-[16px] rounded-[16px] shadow-sm transition-colors col-span-2 sm:col-span-1"
+            >
+              💸 Bayar Angsuran
+            </button>
+          ) : (
+            <button disabled className="bg-slate-100 text-slate-400 font-semibold text-[14px] py-[16px] rounded-[16px] shadow-sm border border-slate-200 cursor-not-allowed col-span-2 sm:col-span-1">
+              ⏳ Pinjaman Diproses
+            </button>
+          )}
           <button 
             onClick={() => document.getElementById('riwayat-terakhir')?.scrollIntoView({ behavior: 'smooth' })}
             className="bg-white hover:bg-slate-50 text-slate-700 font-semibold text-[14px] py-[16px] rounded-[16px] shadow-sm border border-slate-100 transition-colors"
@@ -333,6 +383,82 @@ export default function PortalAnggotaPage() {
                   className="flex-1 bg-red-800 hover:bg-red-700 text-white py-[12px] rounded-[10px] text-[13px] font-semibold transition-colors shadow-sm"
                 >
                   {isSubmitting ? 'Memproses...' : 'Setor Sekarang'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Bayar Angsuran */}
+      {isModalAngsuranOpen && activePinjaman && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-[20px]">
+          <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => !isSubmitting && setIsModalAngsuranOpen(false)}></div>
+          <div className="bg-white w-full max-w-md rounded-[20px] shadow-xl relative z-10 overflow-hidden">
+            
+            {/* Header */}
+            <div className="px-[24px] py-[20px] border-b border-slate-100 flex justify-between items-center bg-amber-600">
+              <h2 className="text-[18px] font-bold text-white">Bayar Angsuran</h2>
+              <button
+                onClick={() => !isSubmitting && setIsModalAngsuranOpen(false)}
+                className="text-amber-200 hover:text-white transition-colors p-[4px] rounded-full hover:bg-amber-700"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={submitAngsuran} className="p-[24px] space-y-[20px]">
+              {/* Info Pinjaman */}
+              <div className="bg-slate-50 rounded-[12px] p-[16px]">
+                <div className="text-[12px] font-bold text-slate-500 mb-[8px]">Detail Tagihan</div>
+                <div className="flex justify-between items-center text-[13px] mb-[4px]">
+                  <span className="text-slate-600">Sisa Pinjaman:</span>
+                  <span className="font-semibold text-rose-600">{formatRupiah(activePinjaman.sisa_pinjaman)}</span>
+                </div>
+                <div className="flex justify-between items-center text-[13px]">
+                  <span className="text-slate-600">Tagihan per Bulan:</span>
+                  <span className="font-semibold text-slate-800">{formatRupiah(activePinjaman.angsuran_per_bulan)}</span>
+                </div>
+              </div>
+
+              {/* Input Jumlah Bayar */}
+              <div>
+                <label className="block text-[13px] font-bold text-slate-700 mb-[8px]">Nominal Pembayaran (Rp) <span className="text-red-500">*</span></label>
+                <input
+                  type="number"
+                  required
+                  min="1000"
+                  value={angsuranForm.jumlah_bayar}
+                  onChange={(e) => setAngsuranForm({ ...angsuranForm, jumlah_bayar: e.target.value })}
+                  className="w-full bg-white border border-slate-200 rounded-[12px] px-[16px] py-[12px] text-[14px] text-slate-800 focus:outline-none focus:border-amber-600 focus:ring-1 focus:ring-amber-600 transition-all shadow-sm"
+                  placeholder="Masukkan kelipatan angsuran"
+                />
+                <p className="text-[11px] text-slate-500 mt-[6px]">
+                  * Nominal harus kelipatan tagihan bulanan atau sejumlah sisa pelunasan keseluruhan.
+                </p>
+                {angsuranForm.jumlah_bayar > 0 && (
+                  <p className="text-[12px] font-semibold text-amber-700 mt-[4px]">
+                    = {formatRupiah(angsuranForm.jumlah_bayar)}
+                  </p>
+                )}
+              </div>
+
+              {/* Actions */}
+              <div className="flex gap-[12px] pt-[4px]">
+                <button
+                  type="button"
+                  onClick={() => setIsModalAngsuranOpen(false)}
+                  disabled={isSubmitting}
+                  className="flex-1 py-[12px] rounded-[10px] text-[13px] font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="flex-1 bg-amber-600 hover:bg-amber-500 text-white py-[12px] rounded-[10px] text-[13px] font-semibold transition-colors shadow-sm"
+                >
+                  {isSubmitting ? 'Memproses...' : 'Bayar Angsuran'}
                 </button>
               </div>
             </form>

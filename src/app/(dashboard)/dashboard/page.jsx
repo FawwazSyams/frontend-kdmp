@@ -41,13 +41,22 @@ const progressData = [
 
 export default function DashboardHome() {
   const { user } = useAuth();
+
+  const formatRupiah = (number) => {
+    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number || 0);
+  };
+
   const [anggotaData, setAnggotaData] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [simpananData, setSimpananData] = useState([]);
+  const [pinjamanData, setPinjamanData] = useState([]);
+  const [transactions, setTransactions] = useState([]);
+  const [kpi, setKpi] = useState({ total_simpanan: 0, anggota_aktif: 0 });
 
   useEffect(() => {
     const fetchAnggota = async () => {
       try {
         const res = await axios.get("/anggota");
-
         if (res.data.success) {
           setAnggotaData(res.data.data);
         }
@@ -56,8 +65,141 @@ export default function DashboardHome() {
       }
     };
 
+    const fetchSimpanan = async () => {
+      try {
+        const res = await axios.get("/simpanan");
+        if (res.data.success) {
+          setSimpananData(res.data.data);
+          if (res.data.kpi) {
+            setKpi(res.data.kpi);
+          }
+        }
+      } catch (err) {
+        console.log(err);
+      }
+    };
+
+    const fetchPinjaman = async () => {
+      try {
+        const res = await axios.get("/pinjaman");
+        if (res.data.success) {
+          setPinjamanData(res.data.data);
+        }
+      } catch (err) {
+        console.log(err);
+      }
+    };
+
+    const fetchTransactions = async () => {
+      try {
+        const res = await axios.get("/transaksi");
+        if (res.data.success) {
+          setTransactions(res.data.data);
+        }
+      } catch (err) {
+        console.log(err);
+      }
+    };
+
     fetchAnggota();
+    fetchSimpanan();
+    fetchPinjaman();
+    fetchTransactions();
   }, []);
+
+  const totalPenjualanHariIni = (() => {
+    const todayStr = new Date().toDateString();
+    return transactions
+      .filter(t => new Date(t.tanggal).toDateString() === todayStr)
+      .reduce((acc, item) => acc + parseFloat(item.total || 0), 0);
+  })();
+
+  const activePinjaman = pinjamanData.filter(item => item.status === 'disetujui').length;
+
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  
+  const dynamicAreaData = (() => {
+    const sales = {};
+    transactions.forEach(t => {
+      const date = new Date(t.tanggal);
+      const monthLabel = months[date.getMonth()];
+      sales[monthLabel] = (sales[monthLabel] || 0) + parseFloat(t.total || 0);
+    });
+
+    const currentMonth = new Date().getMonth();
+    const data = [];
+    for (let i = 5; i >= 0; i--) {
+      const targetMonthIndex = (currentMonth - i + 12) % 12;
+      const monthLabel = months[targetMonthIndex];
+      data.push({
+        name: monthLabel,
+        value: sales[monthLabel] || 0
+      });
+    }
+    return data;
+  })();
+
+  const dynamicBarData = (() => {
+    const sales = {};
+    transactions.forEach(t => {
+      const city = t.user?.cabang?.kota || 'Pusat';
+      sales[city] = (sales[city] || 0) + parseFloat(t.total || 0);
+    });
+
+    const data = Object.keys(sales).map(city => ({
+      name: city.substring(0, 3).toUpperCase(),
+      value: parseFloat((sales[city] / 1000000).toFixed(2))
+    }));
+
+    return data.length > 0 ? data : [
+      { name: 'Bdg', value: 0 },
+      { name: 'Jkt', value: 0 },
+      { name: 'Bks', value: 0 },
+    ];
+  })();
+
+  const dynamicTableData = (() => {
+    const list = [];
+
+    transactions.forEach(t => {
+      list.push({
+        id: `pos-${t.id_transaksi}`,
+        anggota: t.user?.nama || t.user?.username || 'Kasir',
+        jenis: 'Penjualan POS',
+        jumlah: formatRupiah(t.total),
+        status: 'Selesai',
+        color: 'text-emerald-600 bg-emerald-50',
+        timestamp: new Date(t.tanggal || t.created_at).getTime()
+      });
+    });
+
+    pinjamanData.forEach(p => {
+      list.push({
+        id: `pinjaman-${p.id_pinjaman}`,
+        anggota: p.anggota?.nama || p.nama || 'Anggota',
+        jenis: 'Pinjaman',
+        jumlah: formatRupiah(p.jumlah),
+        status: p.status === 'disetujui' ? 'Disetujui' : (p.status === 'pending' ? 'Pending' : 'Ditolak'),
+        color: p.status === 'disetujui' ? 'text-emerald-600 bg-emerald-50' : (p.status === 'pending' ? 'text-blue-600 bg-blue-50' : 'text-rose-600 bg-rose-50'),
+        timestamp: new Date(p.tanggal || p.created_at).getTime()
+      });
+    });
+
+    anggotaData.forEach(a => {
+      list.push({
+        id: `anggota-${a.id_anggota}`,
+        anggota: a.nama,
+        jenis: 'Pendaftaran Anggota',
+        jumlah: a.cabang || 'Koperasi',
+        status: a.status,
+        color: a.status === 'Aktif' ? 'text-emerald-600 bg-emerald-50' : (a.status === 'Pending' ? 'text-blue-600 bg-blue-50' : 'text-rose-600 bg-rose-50'),
+        timestamp: new Date(a.created_at).getTime()
+      });
+    });
+
+    list.sort((a, b) => b.timestamp - a.timestamp);
+    return list.slice(0, 5);
+  })();
 
   return (
     <div className="space-y-[24px]">
@@ -67,26 +209,26 @@ export default function DashboardHome() {
         <KpiCard
           title="Total Anggota"
           value={`${anggotaData.length}`}
-          trend="+128 bulan ini"
-          trendColor="text-emerald-600"
+          trend={`Pending: ${anggotaData.filter(a => a.status === 'Pending').length}`}
+          trendColor="text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md inline-block"
         />
         <KpiCard
           title="Total Simpanan"
-          value="Rp 3,2 M"
-          trend="+5,4% vs bln lalu"
-          trendColor="text-emerald-600"
+          value={formatRupiah(kpi.total_simpanan)}
+          trend="Total Simpanan Anggota"
+          trendColor="text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md inline-block"
         />
         <KpiCard
           title="Pinjaman Aktif"
-          value="Rp 1,8 M"
-          trend="14 menunggak"
-          trendColor="text-rose-500"
+          value={`${activePinjaman}`}
+          trend={`Pending: ${pinjamanData.filter(p => p.status === 'pending').length}`}
+          trendColor="text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md inline-block"
         />
         <KpiCard
           title="Penjualan Hari Ini"
-          value="Rp 4,1 jt"
-          trend="+12% vs kemarin"
-          trendColor="text-emerald-600"
+          value={formatRupiah(totalPenjualanHariIni)}
+          trend={`${transactions.filter(t => new Date(t.tanggal).toDateString() === new Date().toDateString()).length} transaksi`}
+          trendColor="text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md inline-block"
         />
       </div>
 
@@ -96,11 +238,11 @@ export default function DashboardHome() {
         <div className="bg-white rounded-[16px] p-[24px] shadow-sm border border-slate-100 lg:col-span-2 flex flex-col h-[340px]">
           <div className="mb-[24px]">
             <h2 className="text-[14px] font-semibold text-[#10253b]">Tren Penjualan Bulanan</h2>
-            <p className="text-[12px] text-slate-500 mt-1">Jan - Jun 2026 - Semua Cabang</p>
+            <p className="text-[12px] text-slate-500 mt-1">6 Bulan Terakhir - Semua Cabang</p>
           </div>
           <div className="flex-1 w-full relative">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={areaData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+              <AreaChart data={dynamicAreaData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#800000" stopOpacity={0.2} />
@@ -116,6 +258,7 @@ export default function DashboardHome() {
                 />
                 <Tooltip
                   contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                  formatter={(value) => [formatRupiah(value), 'Penjualan']}
                 />
                 <Area
                   type="monotone"
@@ -135,11 +278,11 @@ export default function DashboardHome() {
         <div className="bg-white rounded-[16px] p-[24px] shadow-sm border border-slate-100 h-[340px] flex flex-col">
           <div className="mb-[24px]">
             <h2 className="text-[14px] font-semibold text-[#10253b]">Penjualan per Kota</h2>
-            <p className="text-[12px] text-slate-500 mt-1">Bulan Juni 2026</p>
+            <p className="text-[12px] text-slate-500 mt-1">Akumulasi Penjualan (Juta Rp)</p>
           </div>
           <div className="flex-1 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={barData} margin={{ top: 20, right: 0, left: 0, bottom: 0 }} barSize={36}>
+              <BarChart data={dynamicBarData} margin={{ top: 20, right: 0, left: 0, bottom: 0 }} barSize={36}>
                 <XAxis
                   dataKey="name"
                   axisLine={false}
@@ -150,6 +293,7 @@ export default function DashboardHome() {
                 <Tooltip
                   cursor={{ fill: '#f8fafc' }}
                   contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                  formatter={(value) => [`${value} Juta Rp`, 'Total']}
                 />
                 <Bar
                   dataKey="value"
@@ -169,22 +313,22 @@ export default function DashboardHome() {
         {/* Table Area */}
         <div className="bg-white rounded-[16px] p-[24px] shadow-sm border border-slate-100 lg:col-span-2">
           <div className="flex items-center justify-between mb-[20px]">
-            <h2 className="text-[14px] font-semibold text-[#10253b]">Transaksi Terbaru</h2>
-            <span className="text-[11px] font-medium text-[#185fa5] bg-[#eaf5ff] px-2.5 py-1 rounded-md">20 Cabang</span>
+            <h2 className="text-[14px] font-semibold text-[#10253b]">Aktivitas & Transaksi Terbaru</h2>
+            <span className="text-[11px] font-medium text-[#185fa5] bg-[#eaf5ff] px-2.5 py-1 rounded-md">Realtime</span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr>
-                  <th className="pb-[16px] text-[12px] font-medium text-slate-500 border-b border-slate-100">Anggota</th>
-                  <th className="pb-[16px] text-[12px] font-medium text-slate-500 border-b border-slate-100">Jenis</th>
-                  <th className="pb-[16px] text-[12px] font-medium text-slate-500 border-b border-slate-100">Jumlah</th>
+                  <th className="pb-[16px] text-[12px] font-medium text-slate-500 border-b border-slate-100">Nama / Kasir</th>
+                  <th className="pb-[16px] text-[12px] font-medium text-slate-500 border-b border-slate-100">Jenis Aktivitas</th>
+                  <th className="pb-[16px] text-[12px] font-medium text-slate-500 border-b border-slate-100">Jumlah / Keterangan</th>
                   <th className="pb-[16px] text-[12px] font-medium text-slate-500 border-b border-slate-100">Status</th>
                 </tr>
               </thead>
               <tbody>
-                {tableData.map((row) => (
+                {dynamicTableData.map((row) => (
                   <tr key={row.id} className="group">
                     <td className="py-[14px] text-[13px] font-medium text-[#10253b] border-b border-slate-50 group-hover:bg-slate-50/50 transition-colors">{row.anggota}</td>
                     <td className="py-[14px] text-[13px] text-slate-600 border-b border-slate-50 group-hover:bg-slate-50/50 transition-colors">{row.jenis}</td>

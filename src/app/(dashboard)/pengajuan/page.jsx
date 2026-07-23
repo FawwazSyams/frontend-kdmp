@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { IconChevronDown } from "@tabler/icons-react";
 import axios from "@/lib/axios";
+import { useAuth } from "@/context/AuthContext";
 
 export default function PengajuanPinjamanPage() {
   const [step, setStep] = useState(1);
@@ -11,9 +12,33 @@ export default function PengajuanPinjamanPage() {
   const [tujuan, setTujuan] = useState("Modal Usaha");
   const [keterangan, setKeterangan] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [hasActivePinjaman, setHasActivePinjaman] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [validationErrors, setValidationErrors] = useState(null);
 
-  // We hardcode the logged in user's member ID for now
-  const idAnggota = 1;
+  const { user } = useAuth();
+  const idAnggota = user?.id_anggota || null;
+
+  useEffect(() => {
+    if (idAnggota) {
+      checkActivePinjaman();
+    } else {
+      setIsLoading(false);
+    }
+  }, [idAnggota]);
+
+  const checkActivePinjaman = async () => {
+    try {
+      const res = await axios.get(`/pinjaman/anggota/${idAnggota}`);
+      const pinjamanSummary = res.data.data;
+      const active = pinjamanSummary?.riwayat?.find(p => ['pending', 'disetujui', 'berjalan', 'menunggak'].includes(p.status));
+      if (active) setHasActivePinjaman(true);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const formatRupiah = (number) => {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
@@ -51,11 +76,36 @@ export default function PengajuanPinjamanPage() {
       window.location.href = '/portal';
     } catch (error) {
       console.error("Error submitting pinjaman", error);
-      alert("Gagal mengajukan pinjaman. Periksa input Anda.");
+      if (error.response?.status === 422) {
+        const errors = error.response.data.errors;
+        const errorMessages = Object.values(errors).flat().join("\n");
+        alert("Validasi Gagal:\n" + errorMessages);
+      } else if (error.response?.data?.message) {
+        alert(error.response.data.message);
+      } else {
+        alert("Gagal mengajukan pinjaman. Periksa input Anda.");
+      }
     } finally {
       setIsSubmitting(false);
     }
   };
+
+  if (isLoading) {
+    return <div className="text-center py-10 text-slate-500">Memeriksa status pinjaman...</div>;
+  }
+
+  if (hasActivePinjaman) {
+    return (
+      <div className="max-w-3xl mx-auto bg-rose-50 border border-rose-200 rounded-[16px] p-[32px] text-center shadow-sm mt-[20px]">
+        <div className="text-[40px] mb-[12px]">🚫</div>
+        <h2 className="text-[20px] font-bold text-rose-800 mb-[8px]">Pengajuan Diblokir</h2>
+        <p className="text-[14px] text-rose-600 mb-[24px]">Anda masih memiliki pinjaman aktif atau pengajuan yang sedang diproses. Harap lunasi terlebih dahulu sebelum mengajukan pinjaman baru.</p>
+        <a href="/portal" className="inline-block bg-white hover:bg-slate-50 text-slate-700 font-semibold text-[14px] py-[12px] px-[24px] rounded-[12px] shadow-sm border border-slate-200 transition-colors">
+          Kembali ke Portal
+        </a>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-3xl mx-auto space-y-[24px]">

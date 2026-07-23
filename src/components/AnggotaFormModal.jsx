@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { IconX } from "@tabler/icons-react";
+import { IconX, IconEye, IconEyeOff } from "@tabler/icons-react";
 import axios from "@/lib/axios";
 
 export default function AnggotaFormModal({ isOpen, onClose, initialData, onSuccess }) {
@@ -10,8 +10,11 @@ export default function AnggotaFormModal({ isOpen, onClose, initialData, onSucce
     no_telp: "",
     id_cabang: "",
     alamat: "",
-    status: "Aktif"
+    status: "Aktif",
+    username: "",
+    password: ""
   });
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [cabangs, setCabangs] = useState([]);
@@ -40,7 +43,9 @@ export default function AnggotaFormModal({ isOpen, onClose, initialData, onSucce
         no_telp: initialData.no_telp || "",
         id_cabang: initialData.id_cabang || "",
         alamat: initialData.alamat || "",
-        status: initialData.status || "Aktif"
+        status: initialData.status || "Aktif",
+        username: initialData.user?.username || "",
+        password: ""
       });
     } else {
       setFormData({
@@ -48,10 +53,13 @@ export default function AnggotaFormModal({ isOpen, onClose, initialData, onSucce
         no_telp: "",
         id_cabang: "",
         alamat: "",
-        status: "Aktif"
+        status: "Aktif",
+        username: "",
+        password: ""
       });
     }
     setError(null);
+    setShowPassword(false);
   }, [initialData, isOpen]);
 
   if (!isOpen) return null;
@@ -156,6 +164,43 @@ export default function AnggotaFormModal({ isOpen, onClose, initialData, onSucce
                 placeholder="Masukkan alamat lengkap"
               ></textarea>
             </div>
+
+            {!isEdit && (
+              <>
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">Username <span className="text-rose-500">*</span></label>
+                  <input 
+                    type="text" 
+                    required
+                    value={formData.username}
+                    onChange={e => setFormData({...formData, username: e.target.value})}
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-[#800000] focus:ring-1 focus:ring-[#800000]"
+                    placeholder="Masukkan username anggota"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">Password <span className="text-rose-500">*</span></label>
+                  <div className="relative group">
+                    <input 
+                      type={showPassword ? "text" : "password"} 
+                      required
+                      value={formData.password}
+                      onChange={e => setFormData({...formData, password: e.target.value})}
+                      className="w-full pl-3 pr-10 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-[#800000] focus:ring-1 focus:ring-[#800000]"
+                      placeholder="Masukkan password anggota"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
+                    >
+                      {showPassword ? <IconEyeOff size={18} stroke={1.5} /> : <IconEye size={18} stroke={1.5} />}
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
 
             {isEdit && (
               <div>
